@@ -66,12 +66,16 @@ jobs:
         with:
           path: toolchains/default/.venv
           key: toolchain-${{ hashFiles('toolchains/default/pyproject.toml') }}
+          restore-keys: |
+            toolchain-
 
       - name: Cache downloaded sources
         uses: actions/cache@v6
         with:
           path: assets/
           key: sources-${{ hashFiles('manifests/*.lock') }}
+          restore-keys: |
+            sources-
 
       - name: Cache build artifacts (Merkle tree)
         uses: actions/cache@v6

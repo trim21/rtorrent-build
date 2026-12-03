@@ -4,7 +4,6 @@ from __future__ import annotations
 
 import os
 import re
-import shutil
 import subprocess
 import tarfile
 import zipfile
@@ -20,7 +19,6 @@ from .download import archive_ext, download_file
 from .manifest import (
     ChecksumSource,
     GenericRefSource,
-    GitHubRefSource,
     GitHubReleaseSource,
     GitHubTagSource,
     GitSource,
@@ -168,31 +166,6 @@ class Toolchain:
                 return os.path.commonpath(zf.namelist())
         with tarfile.open(archive) as tf:
             return os.path.commonpath(tf.getnames())
-
-    def clean_source(self, name: str, lib: LibInfo) -> None:
-        if isinstance(lib.source, GitSource):
-            src_dir = self.build_dir / f"{name}-{lib.version}"
-            if src_dir.exists():
-                print(f"Cleaning source dir: {src_dir}")
-                shutil.rmtree(src_dir)
-            return
-        if isinstance(lib.source, URLSource):
-            ext = archive_ext(lib.source.url)
-            tarball = self.package_dir / f"{name}-{lib.version}{ext}"
-            if not tarball.exists():
-                return
-            prefix = self._archive_prefix(tarball)
-            src_dir = self.build_dir / prefix
-            if src_dir.exists():
-                print(f"Cleaning source dir: {src_dir}")
-                shutil.rmtree(src_dir)
-        elif isinstance(
-            lib.source, (GenericRefSource, GitHubRefSource, GitHubTagSource, GitHubReleaseSource)
-        ):
-            for d in self.build_dir.glob(f"{name}-*"):
-                if d.is_dir():
-                    print(f"Cleaning source dir: {d}")
-                    shutil.rmtree(d)
 
     def _prepare_url_source(
         self, name: str, url: str, version: str, integrity: str = ""

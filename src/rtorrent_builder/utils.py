@@ -53,8 +53,8 @@ def replace_in_file(
     Pass ``re.compile(...)`` for regex replacement, or a plain ``str`` for
     literal substring replacement.
 
-    When *required* is False (default True), silently returns if *old* is
-    not found instead of raising ValueError.
+    *required* defaults to True; with ``required=False`` a missing *old* is
+    ignored instead of raising ValueError.
     """
     content = path.read_bytes().decode()
     if isinstance(old, re.Pattern):

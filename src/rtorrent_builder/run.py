@@ -6,6 +6,9 @@ import subprocess
 from collections.abc import Sequence
 from datetime import UTC, datetime
 from pathlib import Path
+from typing import BinaryIO
+
+TAIL_BYTES = 64 * 1024
 
 
 class CmdError(subprocess.CalledProcessError):
@@ -23,11 +26,19 @@ def default_nproc() -> int:
     return max(1, (os.cpu_count() or 1) - 1)
 
 
+def _log_tail(path: Path, start: int, limit: int = TAIL_BYTES) -> str:
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        end = f.tell()
+        f.seek(max(start, end - limit))
+        return f.read().decode(errors="replace")
+
+
 class Commander:
     """Runs shell commands, prints them, and logs full output to a file.
 
-    stdout and stderr are merged (like ``2>&1``) and streamed in real time to
-    both the console and the log file, giving terminal-like behaviour.
+    stdout and stderr go straight to the log file, so nothing is buffered in
+    memory; a failed command attaches the tail of its log section to CmdError.
     """
 
     def __init__(self, log_path: Path, jobs: int | None = None) -> None:
@@ -37,18 +48,13 @@ class Commander:
     def nproc_args(self) -> list[str]:
         return ["-j", str(self._jobs)]
 
-    def _log_header(self, f, cmd_str: str) -> None:
+    def _log_header(self, f: BinaryIO, cmd_str: str) -> None:
         ts = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S")
-        f.write("=" * 70 + "\n")
-        f.write(f"TIME: {ts}\n")
-        f.write(f"CMD:  {cmd_str}\n")
-        f.write("-" * 70 + "\n")
+        f.write(f"{'=' * 70}\nTIME: {ts}\nCMD:  {cmd_str}\n{'-' * 70}\n".encode())
 
     @staticmethod
-    def _log_footer(f, exit_code: int) -> None:
-        f.write("\n" + "-" * 70 + "\n")
-        f.write(f"EXIT: {exit_code}\n")
-        f.write("=" * 70 + "\n\n")
+    def _log_footer(f: BinaryIO, exit_code: int) -> None:
+        f.write(f"\n{'-' * 70}\nEXIT: {exit_code}\n{'=' * 70}\n\n".encode())
 
     def run(
         self,
@@ -65,33 +71,24 @@ class Commander:
             print(f"$ {cmd_str}")
 
         self.log_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(self.log_path, "a") as f:
+        with open(self.log_path, "ab") as f:
             self._log_header(f, cmd_str)
-
-            proc = subprocess.Popen(
+            start = f.tell()
+            f.flush()
+            proc = subprocess.run(
                 [str(a) for a in args],
                 cwd=str(cwd) if cwd else None,
                 env=env,
-                stdout=subprocess.PIPE,
-                # stderr=subprocess.STDOUT,
+                stdout=f,
+                stderr=subprocess.STDOUT,
             )
-
-            assert proc.stdout is not None
-            chunks: list[bytes] = []
-            for chunk in proc.stdout:
-                chunks.append(chunk)
-                f.write(chunk.decode())
-
-            proc.stdout.close()
-            proc.wait()
-
+            output = _log_tail(self.log_path, start) if proc.returncode != 0 else ""
             self._log_footer(f, proc.returncode)
 
-        output = b"".join(chunks)
         if proc.returncode != 0:
             raise CmdError(
                 proc.returncode,
                 list(args),
-                output=output.decode(errors="replace"),
+                output=output,
                 stderr=None,
             )
