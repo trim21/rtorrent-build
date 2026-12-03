@@ -33,6 +33,7 @@ jobs:
             code:
               - "**"
               - "!**/*.md"
+              - "!**/*.md.j2"
 
       - name: Default to code for non-PR events
         id: result
