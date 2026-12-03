@@ -13,3 +13,4 @@ assets/
 .envrc
 .task/
 .build.lock
+paseo.json
