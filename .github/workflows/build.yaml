@@ -93,7 +93,7 @@ jobs:
         run: >
           python build.py build "manifests/${{ matrix.variant }}.jsonc"
           --libc "${{ matrix.libc }}" --arch "${{ matrix.arch.flag }}"
-          ${{ startsWith(matrix.variant, 'qbittorrent') && '--jobs 2 --nproc 2' || '' }}
+          --jobs 2 --nproc 2
           --cache-gc
 
       - name: Upload artifact
