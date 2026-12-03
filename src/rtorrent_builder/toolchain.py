@@ -206,57 +206,37 @@ class Toolchain:
         print(f"Fetching {sha[:12]}...")
         self._commander.run(["git", "-C", str(clone_dir), "fetch", "--prune", "origin", sha])
 
-        tarball = self.package_dir / f"{name}-{version}.tar.gz"
         src_dir = self.build_dir / f"{name}-{version}"
 
         if not src_dir.exists():
             print(f"Checking out {sha[:12]}...")
-            self._commander.run(["git", "-C", str(clone_dir), "checkout", "-f", sha])
+            # The work directory is deleted between builds, which leaves the
+            # old worktree registration behind in the clone.
+            self._commander.run(["git", "-C", str(clone_dir), "worktree", "prune"])
+            self._commander.run([
+                "git",
+                "-C",
+                str(clone_dir),
+                "worktree",
+                "add",
+                "--detach",
+                str(src_dir),
+                sha,
+            ])
 
-            if (clone_dir / ".gitmodules").exists():
+            if (src_dir / ".gitmodules").exists():
                 print("Updating submodules...")
                 self._commander.run([
                     "git",
                     "-C",
-                    str(clone_dir),
+                    str(src_dir),
                     "submodule",
                     "update",
                     "--init",
                     "--recursive",
                 ])
 
-            if not tarball.exists():
-                print(f"Creating archive {tarball}")
-                self._commander.run([
-                    "tar",
-                    "-czf",
-                    str(tarball),
-                    "--exclude=.git",
-                    "-C",
-                    str(clone_dir.parent),
-                    clone_dir.name,
-                ])
-
-            print(f"Extracting {tarball}")
-            with tarfile.open(tarball) as tf:
-                tf.extractall(
-                    path=self.build_dir,
-                    filter="data",
-                    members=self._tarball_rename_prefix(tf, clone_dir.name, f"{name}-{version}"),
-                )
-
         return ResolvedSource(name=name, version=version, src_dir=src_dir)
-
-    @staticmethod
-    def _tarball_rename_prefix(
-        tf: tarfile.TarFile, old_prefix: str, new_prefix: str
-    ) -> list[tarfile.TarInfo]:
-        members: list[tarfile.TarInfo] = []
-        for member in tf.getmembers():
-            if member.name.startswith(old_prefix + "/"):
-                member.name = member.name.replace(old_prefix, new_prefix, 1)
-                members.append(member)
-        return members
 
     @property
     def _target_triple(self) -> str:
