@@ -17,33 +17,26 @@ env:
 
 jobs:
   changes:
+    permissions:
+      pull-requests: read
     runs-on: ubuntu-slim
     outputs:
-      code: ${{ steps.diff.outputs.code }}
+      code: ${{ steps.result.outputs.code }}
     steps:
-      - if: github.event_name == 'pull_request'
-        uses: actions/checkout@v7
+      - name: Detect code changes
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
         with:
-          fetch-depth: 0
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code:
+              - "**"
+              - "!**/*.md"
 
-      - name: Detect non-docs changes
-        id: diff
-        env:
-          BASE_REF: ${{ github.base_ref }}
-        run: |
-          if [ -z "$BASE_REF" ]; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if ! files="$(git diff --name-only "origin/$BASE_REF...HEAD")"; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-            exit 0
-          fi
-          if [ -n "$files" ] && printf '%s\n' "$files" | grep -qv '\.md$'; then
-            echo "code=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "code=false" >> "$GITHUB_OUTPUT"
-          fi
+      - name: Default to code for non-PR events
+        id: result
+        run: echo "code=${{ steps.filter.outputs.code || 'true' }}" >> "$GITHUB_OUTPUT"
 
   docker:
     needs: [changes]
