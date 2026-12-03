@@ -266,63 +266,18 @@ def _resolve_extends(raw: RawManifest, manifests_dir: Path) -> RawManifest:
     return _raw_manifest_adapter.validate_python(result_data)
 
 
-_DEPENDENCIES: dict[str, list[str]] = {
-    "zlib": [],
-    "openssl": [],
-    "brotli": [],
-    "cares": [],
-    "ncurses": [],
-    "lua": [],
-    "luajit": [],
-    "nghttp2": ["zlib"],
-    "libunistring": [],
-    "libidn2": ["libunistring"],
-    "curl": ["zlib", "openssl", "brotli", "cares", "zstd", "nghttp2"],
-    "rtorrent-libtorrent": ["openssl", "zlib"],
-    "boost": [],
-    "libtorrent-rasterbar": ["boost", "openssl", "curl"],
-    "zstd": [],
-    "qtbase": ["zlib", "openssl", "zstd", "brotli"],
-    "qttools": ["qtbase"],
-    "qbittorrent": [
-        "zlib",
-        "openssl",
-        "boost",
-        "libtorrent-rasterbar",
-        "qtbase",
-        "qttools",
-    ],
-    "rtorrent": [
-        "rtorrent-libtorrent",
-    ],
-    "rtorrent-meson": [
-        "openssl",
-        "zlib",
-        "curl",
-        "luajit",
-    ],
-    "libdeflate": [],
-    "transmission": [
-        "openssl",
-        "curl",
-        "libdeflate",
-    ],
-}
-
-
 def deps_for(
     name: str,
     packages: Mapping[str, LibInfo | ResolvedPackage],
     all_features: dict[str, dict[str, list[str]]] | None = None,
-    default_deps: dict[str, list[str]] | None = None,
+    *,
+    default_deps: dict[str, list[str]],
 ) -> list[str]:
     pkg = packages.get(name)
     if pkg and pkg.requires is not None:
         deps = list(pkg.requires)
-    elif default_deps is not None:
-        deps = list(default_deps.get(name, []))
     else:
-        deps = list(_DEPENDENCIES.get(name, []))
+        deps = list(default_deps.get(name, []))
 
     if all_features and pkg and pkg.features:
         pkg_features = all_features.get(name, {})
@@ -338,7 +293,8 @@ def reachable_packages(
     packages: Mapping[str, LibInfo | ResolvedPackage],
     root: str,
     all_features: dict[str, dict[str, list[str]]] | None = None,
-    default_deps: dict[str, list[str]] | None = None,
+    *,
+    default_deps: dict[str, list[str]],
 ) -> set[str]:
     """Collect packages reachable from *root* via requires edges."""
     visited: set[str] = set()
