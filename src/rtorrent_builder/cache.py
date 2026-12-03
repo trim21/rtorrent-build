@@ -23,12 +23,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import tarfile
 import threading
 from pathlib import Path
 
 CACHE_EXT = ".cache"
+_DIAGNOSE_ENV = "RTORRENT_CACHE_DIAGNOSE"
 
 
 def compute_merkle_hash(
@@ -157,7 +159,7 @@ class CacheStore:
         try:
             with tarfile.open(archive, "r:*") as tf:
                 members = [m.name for m in tf.getmembers() if m.isfile() or m.issym()]
-                tf.extractall(str(prefix))
+                tf.extractall(str(prefix), filter="fully_trusted")
         except (EOFError, tarfile.ReadError) as e:
             print(f"Corrupt cache file for {name}: {e}", file=sys.stderr)
             archive.unlink()
@@ -194,8 +196,10 @@ class CacheStore:
 
     def diagnose_miss(self, name: str, current_payload: dict[str, object]) -> None:
         """When the current hash misses for *name*, check if earlier cached
-        entries exist for the same package and print a diff of the hash inputs
-        to help diagnose what changed.
+        entries exist for the same package and report what changed.
+
+        A one-line summary is printed by default; the full hash-input dump is
+        only printed when ``RTORRENT_CACHE_DIAGNOSE`` is set.
         """
         pkg_dir = self._pkg_dir(name)
         if not pkg_dir.is_dir():
@@ -204,6 +208,14 @@ class CacheStore:
         metas = sorted(pkg_dir.glob("*.json"))
         archives = sorted(pkg_dir.glob(f"*{CACHE_EXT}"))
         if not metas and not archives:
+            return
+
+        if not os.environ.get(_DIAGNOSE_ENV):
+            print(
+                f"Cache miss for {name}: {len(archives)} cached archive(s) do not match "
+                f"(set {_DIAGNOSE_ENV}=1 for details)",
+                file=sys.stderr,
+            )
             return
 
         print(f"\n--- Cache miss diagnosis for {name} ---", file=sys.stderr)

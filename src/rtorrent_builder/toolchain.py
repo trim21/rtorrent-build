@@ -291,7 +291,7 @@ class Toolchain:
         print(f"Syncing toolchain for {self.variant} at {toolchain_dir}")
         sync_env = os.environ | {"VIRTUAL_ENV": str(self.venv_dir)}
         self._commander.run(
-            ["uv", "sync", "--no-install-project"],
+            ["uv", "sync", "--frozen", "--no-install-project"],
             cwd=str(toolchain_dir),
             env=sync_env,
         )

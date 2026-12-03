@@ -356,6 +356,7 @@ def build_rtorrent(
     _host_file_owners: dict[str, str] = {}
     _cache_store = CacheStore(cache_dir) if cache_dir else None
     _install_lock = threading.Lock()
+    _prefix_snapshots: dict[Path, dict[Path, _FileState]] = {}
 
     def _build_pkg(
         name: str,
@@ -401,6 +402,7 @@ def build_rtorrent(
             with _install_lock:
                 restored_files = _cache_store.restore(name, merkle_hash, tcx.install_prefix)
                 if restored_files is not None:
+                    _prefix_snapshots.pop(tcx.install_prefix, None)
                     _claim_files(owners, name, restored_files)
             if restored_files is not None:
                 resolved[name] = ResolvedSource(name=name, version=pkg.version, src_dir=Path())
@@ -420,20 +422,24 @@ def build_rtorrent(
         t.gen_end = time.monotonic() - build_origin
         builder.build()
 
-        # Keep attribution and archiving in the same critical section as installation.
+        # Keep attribution in the same critical section as installation.
         with _install_lock:
-            before = _snapshot_prefix(tcx.install_prefix)
+            before = _prefix_snapshots.get(tcx.install_prefix)
+            if before is None:
+                before = _snapshot_prefix(tcx.install_prefix)
             builder.install()
             after = _snapshot_prefix(tcx.install_prefix)
+            _prefix_snapshots[tcx.install_prefix] = after
             new_files, modified_files = _classify_prefix_changes(before, after)
             installed_files = new_files | modified_files
             if not installed_files:
                 raise RuntimeError(f"Package {name!r} did not install or update any files")
             _claim_files(owners, name, {str(f) for f in installed_files})
-            if _cache_store and not no_cache:
-                _cache_store.store_files(
-                    name, merkle_hash, merkle_payload, tcx.install_prefix, installed_files
-                )
+
+        if _cache_store and not no_cache:
+            _cache_store.store_files(
+                name, merkle_hash, merkle_payload, tcx.install_prefix, installed_files
+            )
         t.end = time.monotonic() - build_origin
 
         return name

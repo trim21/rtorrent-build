@@ -320,8 +320,8 @@ def resolve_manifest(manifest_path: Path) -> None:
     print(f"Wrote {lock_path}\n")
 
 
-def _validate_lock(manifest_path: Path) -> None:
-    """Validate that the lock file exists and matches the manifest hash."""
+def _validate_lock(manifest_path: Path) -> LockFile:
+    """Validate the lock file and return it parsed."""
     lock_path = manifest_path.with_suffix(".lock")
 
     if not manifest_path.exists():
@@ -339,15 +339,13 @@ def _validate_lock(manifest_path: Path) -> None:
             f"Lock file hash mismatch for {manifest_path.stem!r}: manifest changed since lock was "
             f"generated. Run 'build.py lock' to regenerate."
         )
+    return lockfile
 
 
 def load_resolved_manifest(manifest_path: Path) -> ResolvedManifest:
     """Load a resolved manifest from lock file."""
     manifest_path = Path(manifest_path)
-    _validate_lock(manifest_path)
-
-    lock_path = manifest_path.with_suffix(".lock")
-    lockfile = _lockfile_adapter.validate_json(lock_path.read_text())
+    lockfile = _validate_lock(manifest_path)
     return ResolvedManifest(
         variant=manifest_path.stem,
         packages=lockfile.packages,
