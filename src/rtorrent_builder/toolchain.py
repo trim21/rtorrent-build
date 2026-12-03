@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import re
+import shutil
 import subprocess
 import tarfile
 import zipfile
@@ -15,7 +16,8 @@ from typing import ClassVar
 
 from . import PROJECT_ROOT as _PROJECT_ROOT
 from ._types import Arch, Libc
-from .download import archive_ext, download_file
+from .assets import git_archive_name, url_archive_name
+from .download import download_file
 from .manifest import (
     ChecksumSource,
     GenericRefSource,
@@ -170,7 +172,7 @@ class Toolchain:
     def _prepare_url_source(
         self, name: str, url: str, version: str, integrity: str = ""
     ) -> ResolvedSource:
-        archive = self.package_dir / f"{name}-{version}{archive_ext(url)}"
+        archive = self.package_dir / url_archive_name(name, version, url)
 
         download_file(url, archive, desc=f"{name}-{version}", integrity=integrity)
 
@@ -196,6 +198,18 @@ class Toolchain:
         sha = source.sha
         repo_name = _git_repo_name(git_url)
 
+        src_dir = self.build_dir / f"{name}-{version}"
+        if src_dir.exists():
+            return ResolvedSource(name=name, version=version, src_dir=src_dir)
+
+        tarball = self.package_dir / git_archive_name(name, sha)
+        if tarball.exists():
+            print(f"Extracting cached archive {tarball}")
+            if self._extract_git_archive(tarball, name, version, repo_name):
+                return ResolvedSource(name=name, version=version, src_dir=src_dir)
+            print(f"Discarding unusable archive {tarball}")
+            tarball.unlink()
+
         clone_dir = self._project_root / "sources" / repo_name
 
         if not (clone_dir / ".git").exists():
@@ -206,46 +220,66 @@ class Toolchain:
         print(f"Fetching {sha[:12]}...")
         self._commander.run(["git", "-C", str(clone_dir), "fetch", "--prune", "origin", sha])
 
-        tarball = self.package_dir / f"{name}-{version}.tar.gz"
+        print(f"Checking out {sha[:12]}...")
+        self._commander.run(["git", "-C", str(clone_dir), "clean", "-ffdx"])
+        self._commander.run(["git", "-C", str(clone_dir), "checkout", "-f", sha])
+
+        if (clone_dir / ".gitmodules").exists():
+            print("Updating submodules...")
+            self._commander.run([
+                "git",
+                "-C",
+                str(clone_dir),
+                "submodule",
+                "update",
+                "--init",
+                "--recursive",
+            ])
+            self._commander.run([
+                "git",
+                "-C",
+                str(clone_dir),
+                "submodule",
+                "foreach",
+                "--recursive",
+                "git clean -ffdx",
+            ])
+
+        part = Path(f"{tarball}.part")
+        print(f"Creating archive {tarball}")
+        self._commander.run([
+            "tar",
+            "-czf",
+            str(part),
+            "--exclude=.git",
+            "-C",
+            str(clone_dir.parent),
+            clone_dir.name,
+        ])
+        part.rename(tarball)
+
+        if not self._extract_git_archive(tarball, name, version, repo_name):
+            raise RuntimeError(f"Failed to extract newly created archive {tarball}")
+
+        return ResolvedSource(name=name, version=version, src_dir=src_dir)
+
+    def _extract_git_archive(self, tarball: Path, name: str, version: str, repo_name: str) -> bool:
         src_dir = self.build_dir / f"{name}-{version}"
-
-        if not src_dir.exists():
-            print(f"Checking out {sha[:12]}...")
-            self._commander.run(["git", "-C", str(clone_dir), "checkout", "-f", sha])
-
-            if (clone_dir / ".gitmodules").exists():
-                print("Updating submodules...")
-                self._commander.run([
-                    "git",
-                    "-C",
-                    str(clone_dir),
-                    "submodule",
-                    "update",
-                    "--init",
-                    "--recursive",
-                ])
-
-            if not tarball.exists():
-                print(f"Creating archive {tarball}")
-                self._commander.run([
-                    "tar",
-                    "-czf",
-                    str(tarball),
-                    "--exclude=.git",
-                    "-C",
-                    str(clone_dir.parent),
-                    clone_dir.name,
-                ])
-
-            print(f"Extracting {tarball}")
+        try:
             with tarfile.open(tarball) as tf:
                 tf.extractall(
                     path=self.build_dir,
                     filter="data",
-                    members=self._tarball_rename_prefix(tf, clone_dir.name, f"{name}-{version}"),
+                    members=self._tarball_rename_prefix(tf, repo_name, f"{name}-{version}"),
                 )
-
-        return ResolvedSource(name=name, version=version, src_dir=src_dir)
+        except (tarfile.TarError, OSError) as e:
+            print(f"Failed to extract {tarball}: {e}")
+            shutil.rmtree(src_dir, ignore_errors=True)
+            return False
+        if not src_dir.exists():
+            print(f"Archive {tarball} does not contain {src_dir.name}")
+            return False
+        return True
 
     @staticmethod
     def _tarball_rename_prefix(

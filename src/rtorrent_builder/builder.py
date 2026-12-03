@@ -14,6 +14,7 @@ from pathlib import Path
 
 from . import PROJECT_ROOT
 from ._types import Arch, Libc
+from .assets import asset_filename, gc_assets, referenced_assets
 from .cache import CacheStore, compute_merkle_hash
 from .deps.boost import BoostBuilder
 from .deps.brotli import BrotliBuilder
@@ -37,7 +38,7 @@ from .deps.rtorrent_meson import RtorrentMesonBuilder
 from .deps.transmission import TransmissionBuilder
 from .deps.zlib import ZlibBuilder
 from .deps.zstd import ZstdBuilder
-from .manifest import ResolvedManifest, deps_for, reachable_packages
+from .manifest import GitSource, ResolvedManifest, deps_for, reachable_packages
 from .toolchain import Builder, ResolvedSource, Toolchain
 
 _BUILDER_MAP: dict[str, type[Builder]] = {
@@ -371,6 +372,7 @@ def build_rtorrent(
         pkg = pkgs[name]
         lib = pkg.to_libinfo()
         builder_cls = _BUILDER_MAP[name]
+        source_id = pkg.src.sha if isinstance(pkg.src, GitSource) else None
 
         # Compute cache key WITHOUT downloading source.
         # cache_key_extra() does not need a real source directory.
@@ -395,6 +397,7 @@ def build_rtorrent(
             debug=tcx.debug,
             install_prefix=str(tcx.install_prefix.resolve()),
             dep_hashes=dep_hashes,
+            source_id=source_id,
         )
         hashes[name] = merkle_hash
 
@@ -487,11 +490,16 @@ def build_rtorrent(
                 ts.done(name)
 
     total_elapsed = time.monotonic() - build_origin
-    if _cache_store and cache_gc:
-        keep: dict[str, set[str]] = {n: {h} for n, h in _pkg_hashes.items()}
-        for n, h in _host_pkg_hashes.items():
-            keep.setdefault(n, set()).add(h)
-        _cache_store.gc(keep)
+    if cache_gc:
+        asset_keep = referenced_assets(sorted((PROJECT_ROOT / "manifests").glob("*.lock")))
+        asset_keep |= {asset_filename(name, pkg) for name, pkg in pkgs.items()}
+        gc_assets(tc.package_dir, asset_keep)
+
+        if _cache_store:
+            keep: dict[str, set[str]] = {n: {h} for n, h in _pkg_hashes.items()}
+            for n, h in _host_pkg_hashes.items():
+                keep.setdefault(n, set()).add(h)
+            _cache_store.gc(keep)
     _render_timeline_table(timings, total_elapsed)
 
     app_name = manifest.executable_package

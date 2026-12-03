@@ -46,6 +46,7 @@ def compute_merkle_hash(
     debug: bool,
     install_prefix: str,
     dep_hashes: dict[str, str],
+    source_id: str | None = None,
 ) -> tuple[str, dict[str, object]]:
     """Compute a content-hash that uniquely identifies a package's build output.
 
@@ -64,6 +65,8 @@ def compute_merkle_hash(
         "prefix": install_prefix,
         "deps": dict(sorted(dep_hashes.items())),
     }
+    if source_id is not None:
+        payload["source"] = source_id
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(raw.encode()).hexdigest(), payload
 
