@@ -14,8 +14,10 @@ class QtBaseBuilder(CMakeBuilder):
     uses_host_tools: ClassVar[bool] = True
 
     def cmake_args(self) -> list[str]:
-        args = [
-            "-DCMAKE_BUILD_TYPE=Release",
+        # Release keeps the shipped binary lean; debug builds keep the generic
+        # Debug build type so Qt is compiled with -g -O0.
+        args = [] if self.tc.debug else ["-DCMAKE_BUILD_TYPE=Release"]
+        args += [
             "-DFEATURE_shared=OFF",
             "-DFEATURE_gui=OFF",
             "-DFEATURE_widgets=OFF",
