@@ -16,7 +16,32 @@ env:
   IMAGE_NAME: trim21/rtorrent
 
 jobs:
+  changes:
+    permissions:
+      pull-requests: read
+    runs-on: ubuntu-slim
+    outputs:
+      code: ${{ steps.result.outputs.code }}
+    steps:
+      - name: Detect code changes
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code:
+              - "**"
+              - "!**/*.md"
+              - "!**/*.md.j2"
+
+      - name: Default to code for non-PR events
+        id: result
+        run: echo "code=${{ steps.filter.outputs.code || 'true' }}" >> "$GITHUB_OUTPUT"
+
   docker:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     strategy:
       max-parallel: 4
       fail-fast: false
@@ -121,6 +146,11 @@ jobs:
 
   docker-checks:
     needs: [docker]
+    if: always()
     runs-on: ubuntu-slim
     steps:
-      - run: echo "all docker checks passed"
+      - run: |
+          case "${{ needs.docker.result }}" in
+            success|skipped) echo "docker: ${{ needs.docker.result }}" ;;
+            *) echo "docker: ${{ needs.docker.result }}"; exit 1 ;;
+          esac

@@ -12,7 +12,32 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    permissions:
+      pull-requests: read
+    runs-on: ubuntu-slim
+    outputs:
+      code: ${{ steps.result.outputs.code }}
+    steps:
+      - name: Detect code changes
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code:
+              - "**"
+              - "!**/*.md"
+              - "!**/*.md.j2"
+
+      - name: Default to code for non-PR events
+        id: result
+        run: echo "code=${{ steps.filter.outputs.code || 'true' }}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
     strategy:
       max-parallel: 4
       fail-fast: false
@@ -101,9 +126,14 @@ jobs:
 
   build-checks:
     needs: [build]
+    if: always()
     runs-on: ubuntu-slim
     steps:
-      - run: echo "all build checks passed"
+      - run: |
+          case "${{ needs.build.result }}" in
+            success|skipped) echo "build: ${{ needs.build.result }}" ;;
+            *) echo "build: ${{ needs.build.result }}"; exit 1 ;;
+          esac
 
   release:
     needs: build
