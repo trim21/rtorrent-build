@@ -92,6 +92,9 @@ class Builder(ABC):
 
 
 class Toolchain:
+    _toolchain_file: Path
+    _meson_native_file: Path
+
     def __init__(
         self,
         variant: str,
@@ -331,6 +334,10 @@ class Toolchain:
         )
         print(f"Toolchain synced at {self.venv_dir}")
         self._write_wrappers()
+        # Written once here: packages generate concurrently, and re-writing
+        # these files while another package's configure reads them races.
+        self._toolchain_file = self._write_toolchain_file()
+        self._meson_native_file = self._write_meson_native_file()
 
     @cached_property
     def zig_bin(self) -> str:
@@ -479,7 +486,7 @@ class Toolchain:
         return [
             "-G",
             "Ninja",
-            "-DCMAKE_TOOLCHAIN_FILE=" + str(self._write_toolchain_file()),
+            "-DCMAKE_TOOLCHAIN_FILE=" + str(self._toolchain_file),
             "-DCMAKE_DEBUG_POSTFIX=",
         ]
 
@@ -567,7 +574,7 @@ class Toolchain:
 
     @property
     def meson_native_file_args(self) -> list[str]:
-        return ["--native-file", str(self._write_meson_native_file())]
+        return ["--native-file", str(self._meson_native_file)]
 
     @property
     def meson_env(self) -> dict[str, str]:
