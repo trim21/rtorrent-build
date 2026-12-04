@@ -35,10 +35,10 @@
       "is_sha": true,
       "src": {
         "ref": "RC_2_1",
-        "sha": "404051193e7dd8504f102e2c0fc1bdd5be2107eb",
+        "sha": "37daf4b989d04d3031aa64a900ea1aa533d16452",
         "url": "https://github.com/arvidn/libtorrent.git"
       },
-      "version": "404051193e7d"
+      "version": "37daf4b989d0"
     },
     "nghttp2": {
       "src": {
