@@ -21,7 +21,7 @@ Statically (or glibc only) linked [rtorrent](https://github.com/rakshasa/rtorren
 | `qbittorrent-5.2-lt2` | 5.2.4 | 2.34 |
 | `qbittorrent-5.3-lt1` | 5.3.1 | 2.34 |
 | `qbittorrent-5.3-lt2` | 5.3.1 | 2.34 |
-| `qbittorrent-master-lt-mater` | `7502f6cfa6d6` (git) | 2.34 |
+| `qbittorrent-master-lt-mater` | `8791497b4d60` (git) | 2.34 |
 
 
 ### Transmission
