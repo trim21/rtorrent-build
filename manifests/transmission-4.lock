@@ -21,10 +21,10 @@
         "idn2"
       ],
       "src": {
-        "integrity": "sha256:d0605d5883124ef5ae64c6d2b307e1417c482b362583b57491fdf37d9a99a792",
-        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_23_0.tar.gz"
+        "integrity": "sha256:889729e3d720d3d50aecc11a7f28ad9a84d7eb32fa548e78f212640ac47f4932",
+        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_24_0.tar.gz"
       },
-      "version": "8.23.0"
+      "version": "8.24.0"
     },
     "libdeflate": {
       "src": {
@@ -64,10 +64,10 @@
     "transmission": {
       "cxx_std": "c++17",
       "src": {
-        "integrity": "sha256:86e7aa020cdf64826447034bc85f4d3b7c848d8c0891d9dc9b9fddfb2c805d22",
-        "url": "https://github.com/transmission/transmission/releases/download/4.1.4/transmission-4.1.4.tar.xz"
+        "integrity": "sha256:187b86e72850fad36d0cc29ec8a7e7983668c497c674c09247be881efe386105",
+        "url": "https://github.com/transmission/transmission/releases/download/4.1.5/transmission-4.1.5.tar.xz"
       },
-      "version": "4.1.4"
+      "version": "4.1.5"
     },
     "zlib": {
       "src": {
