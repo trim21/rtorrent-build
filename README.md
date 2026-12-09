@@ -8,7 +8,7 @@ Statically (or glibc only) linked [rtorrent](https://github.com/rakshasa/rtorren
 |---|---|---|
 | `rtorrent-0.16` | 0.16.29 | 2.34 |
 | `rtorrent-0.9.8` | 0.9.8 | 2.17 |
-| `rtorrent-master` | `e33ccc36ad0d` (git) | 2.34 |
+| `rtorrent-master` | `30cac71eeedb` (git) | 2.34 |
 
 
 ### qBittorrent
@@ -21,14 +21,14 @@ Statically (or glibc only) linked [rtorrent](https://github.com/rakshasa/rtorren
 | `qbittorrent-5.2-lt2` | 5.2.4 | 2.34 |
 | `qbittorrent-5.3-lt1` | 5.3.1 | 2.34 |
 | `qbittorrent-5.3-lt2` | 5.3.1 | 2.34 |
-| `qbittorrent-master-lt-mater` | `8791497b4d60` (git) | 2.34 |
+| `qbittorrent-master-lt-mater` | `2a76ea88dae5` (git) | 2.34 |
 
 
 ### Transmission
 
 | Variant | Version | Glibc Target |
 |---|---|---|
-| `transmission-4` | 4.1.4 | 2.28 |
+| `transmission-4` | 4.1.5 | 2.28 |
 
 
 ## Docker Images
