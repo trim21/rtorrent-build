@@ -35,10 +35,10 @@
       "is_sha": true,
       "src": {
         "ref": "RC_2_1",
-        "sha": "f4f2d639580258fb02f23c3d944b5cdc95db7ba9",
+        "sha": "479f8bc868808d3edf3f6bf9171e1ad247c4d5d0",
         "url": "https://github.com/arvidn/libtorrent.git"
       },
-      "version": "f4f2d6395802"
+      "version": "479f8bc86880"
     },
     "nghttp2": {
       "src": {
@@ -59,10 +59,10 @@
       "is_sha": true,
       "src": {
         "ref": "master",
-        "sha": "2a76ea88dae5d3a47ce62ce9ff9c554ae2c43ec4",
+        "sha": "cc4781015c3b13abffa518f9cda8bc8e84bc2664",
         "url": "https://github.com/qbittorrent/qBittorrent.git"
       },
-      "version": "2a76ea88dae5"
+      "version": "cc4781015c3b"
     },
     "qtbase": {
       "src": {
