@@ -1,6 +1,6 @@
 {
   "executable_package": "qbittorrent",
-  "manifest_hash": "bc2642b81940b3930e4409082c75279bda58ef11c9e54d1ea0fcf526257614e6",
+  "manifest_hash": "cb0165a68e179c8536c35c4ccc65d9b981ff111ce280c5ca828a49d7f6c30948",
   "packages": {
     "boost": {
       "src": {

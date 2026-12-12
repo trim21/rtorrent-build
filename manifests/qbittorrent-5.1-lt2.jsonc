@@ -10,7 +10,9 @@
     "boost": {
       "source": {
         "github": "boostorg/boost",
-        "tag_range": ">=1.88,<2",
+        // 1.93 switched boost.json to boost::charconv::to_chars,
+        // which qBittorrent does not link yet
+        "tag_range": ">=1.88,<2,!=1.93.*",
         "asset": "{tag}-cmake.tar.gz"
       }
     },
