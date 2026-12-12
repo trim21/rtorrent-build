@@ -1,8 +1,8 @@
-name: weekly tag
+name: monthly tag
 
 on:
   schedule:
-    - cron: "8 17 * * 1"
+    - cron: "8 17 1 * *"
   workflow_dispatch:
 
 permissions:
