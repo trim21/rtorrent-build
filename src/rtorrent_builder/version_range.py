@@ -2,10 +2,13 @@
 
 from __future__ import annotations
 
+from functools import lru_cache
+
 from packaging.specifiers import SpecifierSet
 from packaging.version import Version
 
 
+@lru_cache(1024)
 def matches(version: str, spec: str) -> bool:
     """Check if *version* satisfies the PEP 440 *spec* (e.g. ``>=5.1,<5.3``)."""
     return Version(version) in SpecifierSet(spec)
