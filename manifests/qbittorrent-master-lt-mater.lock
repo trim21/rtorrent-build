@@ -35,10 +35,10 @@
       "is_sha": true,
       "src": {
         "ref": "RC_2_1",
-        "sha": "a6ad8ec960d8e6ae78d441c47048774542bd8580",
+        "sha": "35b6944cd3cd8dcd517159770071809337adf911",
         "url": "https://github.com/arvidn/libtorrent.git"
       },
-      "version": "a6ad8ec960d8"
+      "version": "35b6944cd3cd"
     },
     "nghttp2": {
       "src": {
@@ -59,24 +59,24 @@
       "is_sha": true,
       "src": {
         "ref": "master",
-        "sha": "8446f3fd499c3289fd20c7483577886d96890159",
+        "sha": "0d3d2406d2cedda664ecee763cabba4b768ac8ca",
         "url": "https://github.com/qbittorrent/qBittorrent.git"
       },
-      "version": "8446f3fd499c"
+      "version": "0d3d2406d2ce"
     },
     "qtbase": {
       "src": {
-        "integrity": "sha256:fc95010e94d8b1ec342eda9281fd278d5f096cf9ad8f1a0adfba9575438b0abc",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qtbase-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:6bfa041753e7106174ea0863c39e010f9adda2b49753896b47136fd752e7d893",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qtbase-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "qttools": {
       "src": {
-        "integrity": "sha256:e8a1d632f9e9091852244b83c7b77f7dad0e1213e4e5b8b612071ae169659aa9",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qttools-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:f9d04ce3aada2230073ed914897553895234193f0a2947627ceb2dffd3c2677a",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qttools-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "zlib": {
       "src": {

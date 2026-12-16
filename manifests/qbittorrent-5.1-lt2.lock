@@ -62,17 +62,17 @@
     },
     "qtbase": {
       "src": {
-        "integrity": "sha256:fc95010e94d8b1ec342eda9281fd278d5f096cf9ad8f1a0adfba9575438b0abc",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qtbase-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:6bfa041753e7106174ea0863c39e010f9adda2b49753896b47136fd752e7d893",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qtbase-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "qttools": {
       "src": {
-        "integrity": "sha256:e8a1d632f9e9091852244b83c7b77f7dad0e1213e4e5b8b612071ae169659aa9",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qttools-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:f9d04ce3aada2230073ed914897553895234193f0a2947627ceb2dffd3c2677a",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qttools-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "zlib": {
       "src": {
