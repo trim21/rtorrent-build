@@ -1,6 +1,6 @@
 {
   "executable_package": "rtorrent",
-  "manifest_hash": "f6431a8800e8eb051eb3aa098e656a4a76bd1968c5bad6021dd86a952994e0bb",
+  "manifest_hash": "296508f261973b112ba7ebf0fdd2c60cc59a6e1a2fc17a83933bd19da9b0e683",
   "packages": {
     "brotli": {
       "src": {
@@ -21,22 +21,22 @@
         "idn2"
       ],
       "src": {
-        "integrity": "sha256:d0605d5883124ef5ae64c6d2b307e1417c482b362583b57491fdf37d9a99a792",
-        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_23_0.tar.gz"
+        "integrity": "sha256:889729e3d720d3d50aecc11a7f28ad9a84d7eb32fa548e78f212640ac47f4932",
+        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_24_0.tar.gz"
       },
-      "version": "8.23.0"
+      "version": "8.24.0"
     },
     "libidn2": {
       "src": {
         "integrity": "sha256:f557911bf6171621e1f72ff35f5b1825bb35b52ed45325dcdee931e5d3c0787a",
-        "url": "https://ftp.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
+        "url": "https://ftpmirror.gnu.org/gnu/libidn/libidn2-2.3.8.tar.gz"
       },
       "version": "2.3.8"
     },
     "libunistring": {
       "src": {
         "integrity": "sha256:f7e39ddeca18858ecdd02c60d1d5374fcdcbbcdb6b68a391f8497cb1cb2cf3f7",
-        "url": "https://ftp.gnu.org/gnu/libunistring/libunistring-1.4.tar.gz"
+        "url": "https://ftpmirror.gnu.org/gnu/libunistring/libunistring-1.4.tar.gz"
       },
       "version": "1.4"
     },
@@ -56,10 +56,10 @@
     },
     "openssl": {
       "src": {
-        "integrity": "sha256:2a54158eb6861c07cefc92f1a1d68b12d5ecc0883d53c61a092995b221c7d5fe",
-        "url": "https://github.com/openssl/openssl/archive/refs/tags/openssl-4.1.0.tar.gz"
+        "integrity": "sha256:70c2ff20924032ca78f1fb312dcc80f85e7c20c9c8f034a1b1be1a0fa65fb723",
+        "url": "https://github.com/openssl/openssl/archive/refs/tags/openssl-4.1.1.tar.gz"
       },
-      "version": "4.1.0"
+      "version": "4.1.1"
     },
     "rtorrent": {
       "is_sha": true,
@@ -69,10 +69,10 @@
       ],
       "src": {
         "ref": "master",
-        "sha": "f6d1bcae47f676c0f227c7662b3741a9516e6734",
+        "sha": "2639311329ef2f96edecf6e90856d741a64560df",
         "url": "https://github.com/rakshasa/rtorrent.git"
       },
-      "version": "f6d1bcae47f6"
+      "version": "2639311329ef"
     },
     "rtorrent-libtorrent": {
       "is_sha": true,
@@ -83,10 +83,10 @@
       ],
       "src": {
         "ref": "master",
-        "sha": "fcc021385d611c0701a96d9f29a966a47f3520aa",
+        "sha": "dc41e03a8e88d61ebff0d8c19c9b9cd3d0b68b34",
         "url": "https://github.com/rakshasa/libtorrent.git"
       },
-      "version": "fcc021385d61"
+      "version": "dc41e03a8e88"
     },
     "zlib": {
       "src": {
@@ -97,10 +97,10 @@
     },
     "zstd": {
       "src": {
-        "integrity": "sha256:37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3",
-        "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.5.7.tar.gz"
+        "integrity": "sha256:289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
+        "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.6.0.tar.gz"
       },
-      "version": "1.5.7"
+      "version": "1.6.0"
     }
   },
   "target_glibc": "2.34",

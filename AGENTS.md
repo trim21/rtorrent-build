@@ -42,9 +42,7 @@ ruff format --check src/
 pyright src/
 ```
 
-- Ruff: rules E, F, I, N, W, UP, B, C4, SIM; line length 100; double quotes; LF line endings
-- dprint (`dprint.json`): formats TOML, YAML, JSON, beancount, TypeScript
-- Pyright: `typeCheckingMode = "basic"`, Python 3.12
+- Tools: Ruff, dprint, Pyright
 
 No test suite exists. Validation is CI build success.
 
@@ -109,7 +107,7 @@ All dependencies and final binaries are built with:
 - `-march={x86_64,x86_64_v2,x86_64_v3,x86_64_v4}` — per-arch microarchitecture targeting
 - `-s` is **not** used — debug symbols are kept in the final binary
 
-These flags are set in `toolchain.py` for both CMake (`CMAKE_C_FLAGS_INIT`, `CMAKE_CXX_FLAGS_INIT`, `CMAKE_EXE_LINKER_FLAGS_INIT`) and autotools (`CFLAGS`, `LDFLAGS`) builds.
+CMake builds get `-fPIC`, `-flto`, `-w`, `-fno-semantic-interposition` and `-march` from `CMAKE_C_FLAGS_INIT` / `CMAKE_CXX_FLAGS_INIT`, and `-flto` from `CMAKE_EXE_LINKER_FLAGS_INIT`; `-O2 -g` come from `CMAKE_BUILD_TYPE=RelWithDebInfo` (except `qtbase`, which overrides it with `Release`). Autotools builds get the full flag set through `CFLAGS` / `LDFLAGS` in `Toolchain.env`.
 
 ### Manifest Format
 

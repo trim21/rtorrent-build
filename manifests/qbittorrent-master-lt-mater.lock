@@ -1,6 +1,6 @@
 {
   "executable_package": "qbittorrent",
-  "manifest_hash": "7ed5d1f241aa825766d637a2a1cc9893bb806ae8563b788eaf70b2eddbf8de43",
+  "manifest_hash": "25ff2528e2a124dbc9f59a20be33ea7a366cd114d3e3b862309fdf2573a2204e",
   "packages": {
     "boost": {
       "src": {
@@ -25,20 +25,20 @@
     },
     "curl": {
       "src": {
-        "integrity": "sha256:d0605d5883124ef5ae64c6d2b307e1417c482b362583b57491fdf37d9a99a792",
-        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_23_0.tar.gz"
+        "integrity": "sha256:889729e3d720d3d50aecc11a7f28ad9a84d7eb32fa548e78f212640ac47f4932",
+        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_24_0.tar.gz"
       },
-      "version": "8.23.0"
+      "version": "8.24.0"
     },
     "libtorrent-rasterbar": {
       "cxx_std": "c++17",
       "is_sha": true,
       "src": {
         "ref": "RC_2_1",
-        "sha": "a53f32a8e65d74f1f9730e32dbed7a68c9573dc9",
+        "sha": "35b6944cd3cd8dcd517159770071809337adf911",
         "url": "https://github.com/arvidn/libtorrent.git"
       },
-      "version": "a53f32a8e65d"
+      "version": "35b6944cd3cd"
     },
     "nghttp2": {
       "src": {
@@ -59,24 +59,24 @@
       "is_sha": true,
       "src": {
         "ref": "master",
-        "sha": "d9aae7f7a4f696274e03c735e2c5869da1ea0bf7",
+        "sha": "0d3d2406d2cedda664ecee763cabba4b768ac8ca",
         "url": "https://github.com/qbittorrent/qBittorrent.git"
       },
-      "version": "d9aae7f7a4f6"
+      "version": "0d3d2406d2ce"
     },
     "qtbase": {
       "src": {
-        "integrity": "sha256:fc95010e94d8b1ec342eda9281fd278d5f096cf9ad8f1a0adfba9575438b0abc",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qtbase-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:6bfa041753e7106174ea0863c39e010f9adda2b49753896b47136fd752e7d893",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qtbase-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "qttools": {
       "src": {
-        "integrity": "sha256:e8a1d632f9e9091852244b83c7b77f7dad0e1213e4e5b8b612071ae169659aa9",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qttools-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:f9d04ce3aada2230073ed914897553895234193f0a2947627ceb2dffd3c2677a",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qttools-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "zlib": {
       "src": {
@@ -87,10 +87,10 @@
     },
     "zstd": {
       "src": {
-        "integrity": "sha256:37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3",
-        "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.5.7.tar.gz"
+        "integrity": "sha256:289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
+        "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.6.0.tar.gz"
       },
-      "version": "1.5.7"
+      "version": "1.6.0"
     }
   },
   "target_glibc": "2.34",

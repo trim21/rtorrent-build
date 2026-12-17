@@ -12,7 +12,36 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  changes:
+    permissions:
+      pull-requests: read
+    runs-on: ubuntu-slim
+    outputs:
+      code: ${{ steps.result.outputs.code }}
+    steps:
+      - name: Detect code changes
+        id: filter
+        if: github.event_name == 'pull_request'
+        uses: dorny/paths-filter@v4
+        with:
+          predicate-quantifier: some-with-excludes
+          filters: |
+            code:
+              - "**"
+              - "!**/*.md"
+              - "!**/*.md.j2"
+
+      - name: Default to code for non-PR events
+        id: result
+        run: echo "code=${{ steps.filter.outputs.code || 'true' }}" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: [changes]
+    if: needs.changes.outputs.code == 'true'
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
     strategy:
       max-parallel: 4
       fail-fast: false
@@ -54,7 +83,7 @@ jobs:
         run: sudo apt-get update && sudo apt-get install -y autoconf automake libtool
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: "true"
 
@@ -66,40 +95,71 @@ jobs:
         with:
           path: toolchains/default/.venv
           key: toolchain-${{ hashFiles('toolchains/default/pyproject.toml') }}
+          restore-keys: |
+            toolchain-
 
       - name: Cache downloaded sources
         uses: actions/cache@v6
         with:
           path: assets/
           key: sources-${{ hashFiles('manifests/*.lock') }}
+          restore-keys: |
+            sources-
 
       - name: Cache build artifacts (Merkle tree)
         uses: actions/cache@v6
         with:
           path: .rtorrent-cache/
-          key: build-v3-${{ matrix.arch.name }}-${{ matrix.libc }}-${{ matrix.variant }}-${{ github.run_id }}
+          key: build-v4-${{ matrix.arch.name }}-${{ matrix.libc }}-${{ matrix.variant }}-${{ github.run_id }}
           restore-keys: |
-            build-v3-${{ matrix.arch.name }}-${{ matrix.libc }}-${{ matrix.variant }}-
-            build-v3-${{ matrix.arch.name }}-${{ matrix.libc }}
+            build-v4-${{ matrix.arch.name }}-${{ matrix.libc }}-${{ matrix.variant }}-
+            build-v4-${{ matrix.arch.name }}-${{ matrix.libc }}
 
       - name: Build ${{ matrix.variant }} (${{ matrix.libc }}/${{ matrix.arch.name }})
         env:
           PYTHONUNBUFFERED: "1"
           RTORRENT_CACHE_DIR: ${{ github.workspace }}/.rtorrent-cache
-        run: python build.py build "manifests/${{ matrix.variant }}.jsonc" --libc "${{ matrix.libc }}" --arch "${{ matrix.arch.flag }}" --cache-gc
+        run: >
+          python build.py build "manifests/${{ matrix.variant }}.jsonc"
+          --libc "${{ matrix.libc }}" --arch "${{ matrix.arch.flag }}"
+          --jobs 2 --nproc 2
+          --cache-gc
+
+      - name: Prepare release files
+        run: |
+          mkdir -p release
+          for f in dist/*; do
+            name=$(basename "$f")
+            cp "$f" "release/$name"
+            objcopy --only-keep-debug "release/$name" "release/$name.debug"
+            strip "release/$name"
+            objcopy --add-gnu-debuglink="release/$name.debug" "release/$name"
+            xz -6 -T0 "release/$name" "release/$name.debug"
+          done
+
+      - name: Attest build provenance
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: actions/attest-build-provenance@v4
+        with:
+          subject-path: "release/*.xz"
 
       - name: Upload artifact
         uses: actions/upload-artifact@v7
         with:
           name: ${{ matrix.variant }}-${{ matrix.libc }}-${{ matrix.arch.name }}
-          path: "dist/*"
+          path: "release/*"
           if-no-files-found: error
 
   build-checks:
     needs: [build]
+    if: always()
     runs-on: ubuntu-slim
     steps:
-      - run: echo "all build checks passed"
+      - run: |
+          case "${{ needs.build.result }}" in
+            success|skipped) echo "build: ${{ needs.build.result }}" ;;
+            *) echo "build: ${{ needs.build.result }}"; exit 1 ;;
+          esac
 
   release:
     needs: build
@@ -116,7 +176,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install uv
-        uses: astral-sh/setup-uv@v10.3.3
+        uses: astral-sh/setup-uv@v10.4.2
         with:
           activate-environment: "true"
 

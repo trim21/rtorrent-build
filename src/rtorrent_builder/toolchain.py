@@ -12,14 +12,15 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from functools import cached_property
 from pathlib import Path
+from typing import ClassVar
 
 from . import PROJECT_ROOT as _PROJECT_ROOT
 from ._types import Arch, Libc
-from .download import archive_ext, download_file
+from .assets import git_archive_name, url_archive_name
+from .download import download_file
 from .manifest import (
     ChecksumSource,
     GenericRefSource,
-    GitHubRefSource,
     GitHubReleaseSource,
     GitHubTagSource,
     GitSource,
@@ -46,6 +47,11 @@ class ResolvedSource:
 class Builder(ABC):
     commander: Commander
     src_dir: Path
+
+    # Builders whose package provides binaries that run during the build (e.g. Qt's
+    # moc/rcc/uic).  Those get an extra portable-arch build when the target arch may
+    # be newer than the build machine.
+    builds_host_tools: ClassVar[bool] = False
 
     @abstractmethod
     def __init__(
@@ -86,6 +92,9 @@ class Builder(ABC):
 
 
 class Toolchain:
+    _toolchain_file: Path
+    _meson_native_file: Path
+
     def __init__(
         self,
         variant: str,
@@ -98,6 +107,7 @@ class Toolchain:
         arch: Arch = Arch.v1,
         debug: bool = False,
         nproc: int | None = None,
+        host_tools: bool = False,
     ) -> None:
         self.variant = variant
         self._toolchain_name = toolchain
@@ -109,9 +119,17 @@ class Toolchain:
         self.arch = arch
         self.debug = debug
         self.nproc = nproc
+        # A host-tools toolchain builds the target arch's build-time-only binaries
+        # (Qt's moc/rcc/uic...) with a portable arch, into its own prefix.
+        self.host_tools = host_tools
+        self.host_tools_prefix: Path | None = None
+        self._suffix = "-host" if host_tools else ""
 
-        self.install_prefix = work_dir / "install"
+        self.install_prefix = work_dir / f"install{self._suffix}"
+        # Sources are shared between the target and host-tools builds; only the
+        # CMake build directories differ.
         self.build_dir = work_dir / "build"
+        self.cmake_build_dirname = f"build{self._suffix}"
         self.package_dir = self._project_root / "assets"
         self.venv_dir = self._project_root / "toolchains" / toolchain / ".venv"
         for d in [
@@ -124,8 +142,8 @@ class Toolchain:
         ]:
             d.mkdir(parents=True, exist_ok=True)
 
-        self._log_dir = work_dir / "logs"
-        self._commander = Commander(work_dir / "prepare.log", self.nproc)
+        self._log_dir = work_dir / f"logs{self._suffix}"
+        self._commander = Commander(work_dir / f"prepare{self._suffix}.log", self.nproc)
 
     def make_commander(self, name: str) -> Commander:
         self._log_dir.mkdir(parents=True, exist_ok=True)
@@ -154,35 +172,10 @@ class Toolchain:
         with tarfile.open(archive) as tf:
             return os.path.commonpath(tf.getnames())
 
-    def clean_source(self, name: str, lib: LibInfo) -> None:
-        if isinstance(lib.source, GitSource):
-            src_dir = self.build_dir / f"{name}-{lib.version}"
-            if src_dir.exists():
-                print(f"Cleaning source dir: {src_dir}")
-                shutil.rmtree(src_dir)
-            return
-        if isinstance(lib.source, URLSource):
-            ext = archive_ext(lib.source.url)
-            tarball = self.package_dir / f"{name}-{lib.version}{ext}"
-            if not tarball.exists():
-                return
-            prefix = self._archive_prefix(tarball)
-            src_dir = self.build_dir / prefix
-            if src_dir.exists():
-                print(f"Cleaning source dir: {src_dir}")
-                shutil.rmtree(src_dir)
-        elif isinstance(
-            lib.source, (GenericRefSource, GitHubRefSource, GitHubTagSource, GitHubReleaseSource)
-        ):
-            for d in self.build_dir.glob(f"{name}-*"):
-                if d.is_dir():
-                    print(f"Cleaning source dir: {d}")
-                    shutil.rmtree(d)
-
     def _prepare_url_source(
         self, name: str, url: str, version: str, integrity: str = ""
     ) -> ResolvedSource:
-        archive = self.package_dir / f"{name}-{version}{archive_ext(url)}"
+        archive = self.package_dir / url_archive_name(name, version, url)
 
         download_file(url, archive, desc=f"{name}-{version}", integrity=integrity)
 
@@ -208,6 +201,18 @@ class Toolchain:
         sha = source.sha
         repo_name = _git_repo_name(git_url)
 
+        src_dir = self.build_dir / f"{name}-{version}"
+        if src_dir.exists():
+            return ResolvedSource(name=name, version=version, src_dir=src_dir)
+
+        tarball = self.package_dir / git_archive_name(name, sha)
+        if tarball.exists():
+            print(f"Extracting cached archive {tarball}")
+            if self._extract_git_archive(tarball, name, version, repo_name):
+                return ResolvedSource(name=name, version=version, src_dir=src_dir)
+            print(f"Discarding unusable archive {tarball}")
+            tarball.unlink()
+
         clone_dir = self._project_root / "sources" / repo_name
 
         if not (clone_dir / ".git").exists():
@@ -218,46 +223,66 @@ class Toolchain:
         print(f"Fetching {sha[:12]}...")
         self._commander.run(["git", "-C", str(clone_dir), "fetch", "--prune", "origin", sha])
 
-        tarball = self.package_dir / f"{name}-{version}.tar.gz"
+        print(f"Checking out {sha[:12]}...")
+        self._commander.run(["git", "-C", str(clone_dir), "clean", "-ffdx"])
+        self._commander.run(["git", "-C", str(clone_dir), "checkout", "-f", sha])
+
+        if (clone_dir / ".gitmodules").exists():
+            print("Updating submodules...")
+            self._commander.run([
+                "git",
+                "-C",
+                str(clone_dir),
+                "submodule",
+                "update",
+                "--init",
+                "--recursive",
+            ])
+            self._commander.run([
+                "git",
+                "-C",
+                str(clone_dir),
+                "submodule",
+                "foreach",
+                "--recursive",
+                "git clean -ffdx",
+            ])
+
+        part = Path(f"{tarball}.part")
+        print(f"Creating archive {tarball}")
+        self._commander.run([
+            "tar",
+            "-czf",
+            str(part),
+            "--exclude=.git",
+            "-C",
+            str(clone_dir.parent),
+            clone_dir.name,
+        ])
+        part.rename(tarball)
+
+        if not self._extract_git_archive(tarball, name, version, repo_name):
+            raise RuntimeError(f"Failed to extract newly created archive {tarball}")
+
+        return ResolvedSource(name=name, version=version, src_dir=src_dir)
+
+    def _extract_git_archive(self, tarball: Path, name: str, version: str, repo_name: str) -> bool:
         src_dir = self.build_dir / f"{name}-{version}"
-
-        if not src_dir.exists():
-            print(f"Checking out {sha[:12]}...")
-            self._commander.run(["git", "-C", str(clone_dir), "checkout", "-f", sha])
-
-            if (clone_dir / ".gitmodules").exists():
-                print("Updating submodules...")
-                self._commander.run([
-                    "git",
-                    "-C",
-                    str(clone_dir),
-                    "submodule",
-                    "update",
-                    "--init",
-                    "--recursive",
-                ])
-
-            if not tarball.exists():
-                print(f"Creating archive {tarball}")
-                self._commander.run([
-                    "tar",
-                    "-czf",
-                    str(tarball),
-                    "--exclude=.git",
-                    "-C",
-                    str(clone_dir.parent),
-                    clone_dir.name,
-                ])
-
-            print(f"Extracting {tarball}")
+        try:
             with tarfile.open(tarball) as tf:
                 tf.extractall(
                     path=self.build_dir,
                     filter="data",
-                    members=self._tarball_rename_prefix(tf, clone_dir.name, f"{name}-{version}"),
+                    members=self._tarball_rename_prefix(tf, repo_name, f"{name}-{version}"),
                 )
-
-        return ResolvedSource(name=name, version=version, src_dir=src_dir)
+        except (tarfile.TarError, OSError) as e:
+            print(f"Failed to extract {tarball}: {e}")
+            shutil.rmtree(src_dir, ignore_errors=True)
+            return False
+        if not src_dir.exists():
+            print(f"Archive {tarball} does not contain {src_dir.name}")
+            return False
+        return True
 
     @staticmethod
     def _tarball_rename_prefix(
@@ -303,12 +328,16 @@ class Toolchain:
         print(f"Syncing toolchain for {self.variant} at {toolchain_dir}")
         sync_env = os.environ | {"VIRTUAL_ENV": str(self.venv_dir)}
         self._commander.run(
-            ["uv", "sync", "--no-install-project"],
+            ["uv", "sync", "--frozen", "--no-install-project"],
             cwd=str(toolchain_dir),
             env=sync_env,
         )
         print(f"Toolchain synced at {self.venv_dir}")
         self._write_wrappers()
+        # Written once here: packages generate concurrently, and re-writing
+        # these files while another package's configure reads them races.
+        self._toolchain_file = self._write_toolchain_file()
+        self._meson_native_file = self._write_meson_native_file()
 
     @cached_property
     def zig_bin(self) -> str:
@@ -419,7 +448,7 @@ class Toolchain:
         return f"-fPIC {lto_flag}-w -fno-semantic-interposition {march}"
 
     def _write_toolchain_file(self) -> Path:
-        path = self.work_dir / "zig-toolchain.cmake"
+        path = self.work_dir / f"zig-toolchain{self._suffix}.cmake"
         install_lib = str(self.install_prefix / "lib")
         install_lib64 = str(self.install_prefix / "lib64")
         wd = str(self.work_dir / "wrappers")
@@ -457,7 +486,7 @@ class Toolchain:
         return [
             "-G",
             "Ninja",
-            "-DCMAKE_TOOLCHAIN_FILE=" + str(self._write_toolchain_file()),
+            "-DCMAKE_TOOLCHAIN_FILE=" + str(self._toolchain_file),
             "-DCMAKE_DEBUG_POSTFIX=",
         ]
 
@@ -504,7 +533,7 @@ class Toolchain:
         }
 
     def _write_meson_native_file(self) -> Path:
-        path = self.work_dir / "zig-meson-native.ini"
+        path = self.work_dir / f"zig-meson-native{self._suffix}.ini"
         wd = str(self.work_dir / "wrappers")
         install_lib = str(self.install_prefix / "lib")
         install_lib64 = str(self.install_prefix / "lib64")
@@ -545,7 +574,7 @@ class Toolchain:
 
     @property
     def meson_native_file_args(self) -> list[str]:
-        return ["--native-file", str(self._write_meson_native_file())]
+        return ["--native-file", str(self._meson_native_file)]
 
     @property
     def meson_env(self) -> dict[str, str]:

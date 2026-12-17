@@ -111,14 +111,6 @@ class RawManifest:
 
 
 @dataclass(frozen=True, kw_only=True)
-class Manifest:
-    variant: str
-    packages: dict[str, LibInfo]
-    target_glibc: str
-    toolchain: str
-
-
-@dataclass(frozen=True, kw_only=True)
 class ResolvedPackage:
     version: str = ""
     cxx_std: str | None = None
@@ -158,49 +150,8 @@ class LockFile:
     toolchain: str
 
 
-@dataclass(frozen=True, kw_only=True)
-class Lock:
-    github: dict[str, str] = field(default_factory=dict)
-    resolved_tags: dict[str, str] = field(default_factory=dict)
-    manifest_hash: str | None = None
-
-    def sha(self, github: str, ref: str) -> str | None:
-        return self.github.get(f"{github}#{ref}")
-
-    def resolved_tag(self, github: str, ref: str) -> str | None:
-        return self.resolved_tags.get(f"{github}#{ref}")
-
-
 _raw_manifest_adapter = TypeAdapter(RawManifest)
-_manifest_adapter = TypeAdapter(Manifest)
-_lock_adapter = TypeAdapter(Lock)
 _lockfile_adapter = TypeAdapter(LockFile)
-
-
-def load_lock(manifest_path: Path) -> Lock:
-    lockfile = manifest_path.with_suffix(".lock")
-    if lockfile.is_file():
-        lock = _lock_adapter.validate_json(lockfile.read_text())
-        if lock.manifest_hash is not None:
-            current_hash = compute_manifest_hash(manifest_path)
-            if lock.manifest_hash != current_hash:
-                raise RuntimeError(
-                    f"Manifest hash mismatch for {manifest_path.stem!r}: "
-                    f"manifest changed since lock was generated. "
-                    f"Run 'uv run python scripts/lock.py' to regenerate."
-                )
-        return lock
-    return Lock()
-
-
-def save_lock(lock: Lock, manifest_path: Path) -> None:
-    lockfile = manifest_path.with_suffix(".lock")
-    data: dict[str, object] = {"github": lock.github}
-    if lock.resolved_tags:
-        data["resolved_tags"] = lock.resolved_tags
-    if lock.manifest_hash is not None:
-        data["manifest_hash"] = lock.manifest_hash
-    lockfile.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
 
 
 def compute_manifest_hash(manifest_path: Path) -> str:
@@ -315,63 +266,18 @@ def _resolve_extends(raw: RawManifest, manifests_dir: Path) -> RawManifest:
     return _raw_manifest_adapter.validate_python(result_data)
 
 
-_DEPENDENCIES: dict[str, list[str]] = {
-    "zlib": [],
-    "openssl": [],
-    "brotli": [],
-    "cares": [],
-    "ncurses": [],
-    "lua": [],
-    "luajit": [],
-    "nghttp2": ["zlib"],
-    "libunistring": [],
-    "libidn2": ["libunistring"],
-    "curl": ["zlib", "openssl", "brotli", "cares", "zstd", "nghttp2"],
-    "rtorrent-libtorrent": ["openssl", "zlib"],
-    "boost": [],
-    "libtorrent-rasterbar": ["boost", "openssl", "curl"],
-    "zstd": [],
-    "qtbase": ["zlib", "openssl", "zstd", "brotli"],
-    "qttools": ["qtbase"],
-    "qbittorrent": [
-        "zlib",
-        "openssl",
-        "boost",
-        "libtorrent-rasterbar",
-        "qtbase",
-        "qttools",
-    ],
-    "rtorrent": [
-        "rtorrent-libtorrent",
-    ],
-    "rtorrent-meson": [
-        "openssl",
-        "zlib",
-        "curl",
-        "luajit",
-    ],
-    "libdeflate": [],
-    "transmission": [
-        "openssl",
-        "curl",
-        "libdeflate",
-    ],
-}
-
-
 def deps_for(
     name: str,
     packages: Mapping[str, LibInfo | ResolvedPackage],
     all_features: dict[str, dict[str, list[str]]] | None = None,
-    default_deps: dict[str, list[str]] | None = None,
+    *,
+    default_deps: dict[str, list[str]],
 ) -> list[str]:
     pkg = packages.get(name)
     if pkg and pkg.requires is not None:
         deps = list(pkg.requires)
-    elif default_deps is not None:
-        deps = list(default_deps.get(name, []))
     else:
-        deps = list(_DEPENDENCIES.get(name, []))
+        deps = list(default_deps.get(name, []))
 
     if all_features and pkg and pkg.features:
         pkg_features = all_features.get(name, {})
@@ -387,7 +293,8 @@ def reachable_packages(
     packages: Mapping[str, LibInfo | ResolvedPackage],
     root: str,
     all_features: dict[str, dict[str, list[str]]] | None = None,
-    default_deps: dict[str, list[str]] | None = None,
+    *,
+    default_deps: dict[str, list[str]],
 ) -> set[str]:
     """Collect packages reachable from *root* via requires edges."""
     visited: set[str] = set()

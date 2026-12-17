@@ -23,12 +23,14 @@ from __future__ import annotations
 
 import hashlib
 import json
+import os
 import sys
 import tarfile
 import threading
 from pathlib import Path
 
 CACHE_EXT = ".cache"
+_DIAGNOSE_ENV = "RTORRENT_CACHE_DIAGNOSE"
 
 
 def compute_merkle_hash(
@@ -44,6 +46,7 @@ def compute_merkle_hash(
     debug: bool,
     install_prefix: str,
     dep_hashes: dict[str, str],
+    source_id: str | None = None,
 ) -> tuple[str, dict[str, object]]:
     """Compute a content-hash that uniquely identifies a package's build output.
 
@@ -62,6 +65,8 @@ def compute_merkle_hash(
         "prefix": install_prefix,
         "deps": dict(sorted(dep_hashes.items())),
     }
+    if source_id is not None:
+        payload["source"] = source_id
     raw = json.dumps(payload, sort_keys=True, ensure_ascii=False)
     return hashlib.sha256(raw.encode()).hexdigest(), payload
 
@@ -157,7 +162,7 @@ class CacheStore:
         try:
             with tarfile.open(archive, "r:*") as tf:
                 members = [m.name for m in tf.getmembers() if m.isfile() or m.issym()]
-                tf.extractall(str(prefix))
+                tf.extractall(str(prefix), filter="fully_trusted")
         except (EOFError, tarfile.ReadError) as e:
             print(f"Corrupt cache file for {name}: {e}", file=sys.stderr)
             archive.unlink()
@@ -194,8 +199,10 @@ class CacheStore:
 
     def diagnose_miss(self, name: str, current_payload: dict[str, object]) -> None:
         """When the current hash misses for *name*, check if earlier cached
-        entries exist for the same package and print a diff of the hash inputs
-        to help diagnose what changed.
+        entries exist for the same package and report what changed.
+
+        A one-line summary is printed by default; the full hash-input dump is
+        only printed when ``RTORRENT_CACHE_DIAGNOSE`` is set.
         """
         pkg_dir = self._pkg_dir(name)
         if not pkg_dir.is_dir():
@@ -204,6 +211,14 @@ class CacheStore:
         metas = sorted(pkg_dir.glob("*.json"))
         archives = sorted(pkg_dir.glob(f"*{CACHE_EXT}"))
         if not metas and not archives:
+            return
+
+        if not os.environ.get(_DIAGNOSE_ENV):
+            print(
+                f"Cache miss for {name}: {len(archives)} cached archive(s) do not match "
+                f"(set {_DIAGNOSE_ENV}=1 for details)",
+                file=sys.stderr,
+            )
             return
 
         print(f"\n--- Cache miss diagnosis for {name} ---", file=sys.stderr)
@@ -232,13 +247,14 @@ class CacheStore:
             _print_diff(current_payload, stored)
         print(f"--- End cache miss diagnosis for {name} ---\n", file=sys.stderr)
 
-    def gc(self, current_packages: dict[str, str]) -> int:
+    def gc(self, current_packages: dict[str, set[str]]) -> int:
         """Remove cached archives not referenced by *current_packages*.
 
-        *current_packages* is a mapping of ``{name: merkle_hash}`` for the
-        current build.  Archives and metadata for other hashes (within each
-        package directory) are removed.  Empty package directories are
-        also removed.
+        *current_packages* maps a package name to every merkle hash kept for it
+        in the current build (a package can be built more than once, e.g. the Qt
+        host tools alongside the target build).  Archives and metadata for other
+        hashes (within each package directory) are removed.  Empty package
+        directories are also removed.
         """
         removed = 0
 
@@ -255,11 +271,11 @@ class CacheStore:
                 continue
 
             pkg_dir = entry
-            current_key = current_packages.get(pkg_dir.name)
+            current_keys = current_packages.get(pkg_dir.name, set())
 
             for f in sorted(pkg_dir.glob(f"*{CACHE_EXT}")):
                 key = f.stem
-                if current_key is not None and key == current_key:
+                if key in current_keys:
                     continue
                 print(f"Cache GC: removing stale {f}")
                 f.unlink()
@@ -270,7 +286,7 @@ class CacheStore:
 
             for m in sorted(pkg_dir.glob("*.json")):
                 key = m.stem
-                if current_key is not None and key == current_key:
+                if key in current_keys:
                     continue
                 m.unlink()
 

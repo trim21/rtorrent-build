@@ -6,9 +6,9 @@ Statically (or glibc only) linked [rtorrent](https://github.com/rakshasa/rtorren
 
 | Variant | Version | Glibc Target |
 |---|---|---|
-| `rtorrent-0.16` | 0.16.28 | 2.34 |
+| `rtorrent-0.16` | 0.16.29 | 2.34 |
 | `rtorrent-0.9.8` | 0.9.8 | 2.17 |
-| `rtorrent-master` | `f6d1bcae47f6` (git) | 2.34 |
+| `rtorrent-master` | `2639311329ef` (git) | 2.34 |
 
 
 ### qBittorrent
@@ -19,16 +19,16 @@ Statically (or glibc only) linked [rtorrent](https://github.com/rakshasa/rtorren
 | `qbittorrent-5.1-lt2` | 5.1.4 | 2.34 |
 | `qbittorrent-5.2-lt1` | 5.2.4 | 2.34 |
 | `qbittorrent-5.2-lt2` | 5.2.4 | 2.34 |
-| `qbittorrent-5.3-lt1` | 5.3.0 | 2.34 |
-| `qbittorrent-5.3-lt2` | 5.3.0 | 2.34 |
-| `qbittorrent-master-lt-mater` | `d9aae7f7a4f6` (git) | 2.34 |
+| `qbittorrent-5.3-lt1` | 5.3.1 | 2.34 |
+| `qbittorrent-5.3-lt2` | 5.3.1 | 2.34 |
+| `qbittorrent-master-lt-mater` | `0d3d2406d2ce` (git) | 2.34 |
 
 
 ### Transmission
 
 | Variant | Version | Glibc Target |
 |---|---|---|
-| `transmission-4` | 4.1.4 | 2.28 |
+| `transmission-4` | 4.1.5 | 2.28 |
 
 
 ## Docker Images
@@ -45,10 +45,10 @@ All images are based on `gcr.io/distroless/cc-debian13` (glibc 2.40) and include
 |---|---|
 | `0.amd.v1` | x86_64-v1 |
 | `0.16.amd.v1` | x86_64-v1 |
-| `0.16.28.amd.v1` | x86_64-v1 |
+| `0.16.29.amd.v1` | x86_64-v1 |
 | `0.amd.v3` | x86_64-v3 |
 | `0.16.amd.v3` | x86_64-v3 |
-| `0.16.28.amd.v3` | x86_64-v3 |
+| `0.16.29.amd.v3` | x86_64-v3 |
 
 
 #### rtorrent 0.9.8
@@ -81,12 +81,17 @@ python build.py build manifests/rtorrent-master.jsonc
 
 | Option | Values | Description |
 |---|---|---|
+| `--work-dir` | path (default: `build`) | Working directory for builds |
+| `--output-dir` | path (default: `dist`) | Output directory for binaries |
 | `--libc` | `glibc` (default), `glibc<X.Y>` (e.g. `glibc2.41`), `musl`, `current` | lowest glibc version the app supports (from manifest) / explicit glibc version / musl fully static / host glibc |
 | `--arch` | `amd/v1` (default), `amd/v2`, `amd/v3`, `amd/v4`, `native` | x86-64 microarchitecture level |
 | `--docker` | — | Build distroless Docker image |
 | `--disguise` | — | Spoof rtorrent/0.9.8 User-Agent |
 | `--debug/--no-debug` | — | Debug build: `-g -O0`, no LTO |
 | `--no-cache` | — | Disable build cache |
+| `--cache-dir` | path | Persistent build cache directory (Merkle-tree keyed) |
+| `--cache-gc` | — | Run cache garbage collection after the build |
+| `--build-info` | path | Write build metadata (Docker tags) to a JSON file |
 | `-j N` | — | Max concurrent package builds (default: 1) |
 | `--nproc N` | — | Compile parallelism for make/CMake (default: CPU cores minus one) |
 

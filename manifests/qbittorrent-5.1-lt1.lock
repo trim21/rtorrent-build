@@ -1,6 +1,6 @@
 {
   "executable_package": "qbittorrent",
-  "manifest_hash": "ee2264d0600da683f3d2547700df35e4cd0de73f8385d022cec7e03c26c897f1",
+  "manifest_hash": "75eb99c7bc9e0a1e458248ea53131a5ff7688f7c9a2ef104f7fe810bc12cf172",
   "packages": {
     "boost": {
       "src": {
@@ -25,10 +25,10 @@
     },
     "curl": {
       "src": {
-        "integrity": "sha256:d0605d5883124ef5ae64c6d2b307e1417c482b362583b57491fdf37d9a99a792",
-        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_23_0.tar.gz"
+        "integrity": "sha256:889729e3d720d3d50aecc11a7f28ad9a84d7eb32fa548e78f212640ac47f4932",
+        "url": "https://github.com/curl/curl/archive/refs/tags/curl-8_24_0.tar.gz"
       },
-      "version": "8.23.0"
+      "version": "8.24.0"
     },
     "libtorrent-rasterbar": {
       "cxx_std": "c++14",
@@ -62,17 +62,17 @@
     },
     "qtbase": {
       "src": {
-        "integrity": "sha256:fc95010e94d8b1ec342eda9281fd278d5f096cf9ad8f1a0adfba9575438b0abc",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qtbase-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:6bfa041753e7106174ea0863c39e010f9adda2b49753896b47136fd752e7d893",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qtbase-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "qttools": {
       "src": {
-        "integrity": "sha256:e8a1d632f9e9091852244b83c7b77f7dad0e1213e4e5b8b612071ae169659aa9",
-        "url": "https://download.qt.io/archive/qt/6.8/6.8.5/submodules/qttools-everywhere-opensource-src-6.8.5.tar.xz"
+        "integrity": "sha256:f9d04ce3aada2230073ed914897553895234193f0a2947627ceb2dffd3c2677a",
+        "url": "https://download.qt.io/archive/qt/6.8/6.8.6/submodules/qttools-everywhere-opensource-src-6.8.6.tar.xz"
       },
-      "version": "6.8.5"
+      "version": "6.8.6"
     },
     "zlib": {
       "src": {
@@ -83,10 +83,10 @@
     },
     "zstd": {
       "src": {
-        "integrity": "sha256:37d7284556b20954e56e1ca85b80226768902e2edabd3b649e9e72c0c9012ee3",
-        "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.5.7.tar.gz"
+        "integrity": "sha256:289bb207935e5b4f241239f9832e665fa6b9636c3f87f479e125371e13842b8e",
+        "url": "https://github.com/facebook/zstd/archive/refs/tags/v1.6.0.tar.gz"
       },
-      "version": "1.5.7"
+      "version": "1.6.0"
     }
   },
   "target_glibc": "2.34",
