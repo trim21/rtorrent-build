@@ -1,0 +1,21 @@
+# Migrated from .github/mergify.yml by maintenance-bot
+pull_request_rules:
+    - name: label conflicts
+      conditions:
+        - conflict
+      actions:
+        label:
+            toggle:
+                - conflict
+    - name: automatic merge
+      conditions:
+        - commits-behind == 0
+        - base == master
+        - or:
+            - approved-count >= 1
+            - label == ci:auto-merge
+        - check[build-checks] == success
+        - check[docker-checks] == success
+      actions:
+        merge:
+            method: squash
