@@ -56,10 +56,10 @@
     },
     "nghttp2": {
       "src": {
-        "integrity": "sha256:81c3702fdaee37145c875cb6d1288698e4f755558341fc85335d9750fb718f33",
-        "url": "https://github.com/nghttp2/nghttp2/archive/refs/tags/v1.71.0.tar.gz"
+        "integrity": "sha256:0c26590f19f5f152fc05e67eef1d9bae41ffb334d813b8fbd0cb88c30178a4c5",
+        "url": "https://github.com/nghttp2/nghttp2/archive/refs/tags/v1.72.0.tar.gz"
       },
-      "version": "1.71.0"
+      "version": "1.72.0"
     },
     "openssl": {
       "src": {
@@ -75,10 +75,10 @@
         "lua"
       ],
       "src": {
-        "integrity": "sha256:baaa11030634bae737659f0ba55b62cba19e9cb3da48654b45eb295e14ea5d51",
-        "url": "https://github.com/rakshasa/rtorrent/releases/download/v0.16.29/rtorrent-0.16.29.tar.gz"
+        "integrity": "sha256:77b0f5dbc7a3b34ad1cd8054607f41930604c814696b7ae2dc50486772c565fa",
+        "url": "https://github.com/rakshasa/rtorrent/releases/download/v0.16.31/rtorrent-0.16.31.tar.gz"
       },
-      "version": "0.16.29"
+      "version": "0.16.31"
     },
     "rtorrent-libtorrent": {
       "requires": [
@@ -87,10 +87,10 @@
         "curl"
       ],
       "src": {
-        "integrity": "sha256:6e920be2d548d1b4a57221566d7297c656812f1ffade38f0e633d05a3fc12583",
-        "url": "https://github.com/rakshasa/rtorrent/releases/download/v0.16.29/libtorrent-0.16.29.tar.gz"
+        "integrity": "sha256:5afb92262207c8e47de64c54960d996c82477b44bd53b91a94fd8002d3b15c79",
+        "url": "https://github.com/rakshasa/rtorrent/releases/download/v0.16.31/libtorrent-0.16.31.tar.gz"
       },
-      "version": "0.16.29"
+      "version": "0.16.31"
     },
     "zlib": {
       "src": {
