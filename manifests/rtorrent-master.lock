@@ -83,10 +83,10 @@
       ],
       "src": {
         "ref": "master",
-        "sha": "db368b1f678b579b67c213a80fc27038a2fa31d4",
+        "sha": "d6a00567dbf2d4472d79810374c2ef5550c956ef",
         "url": "https://github.com/rakshasa/libtorrent.git"
       },
-      "version": "db368b1f678b"
+      "version": "d6a00567dbf2"
     },
     "zlib": {
       "src": {
