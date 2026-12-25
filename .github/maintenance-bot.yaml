@@ -13,7 +13,7 @@ pull_request_rules:
         - base == master
         - or:
             - approved-count >= 1
-            - label == ci:auto-merge
+            - contains(labels, 'ci:auto-merge')
         - check[build-checks] == success
         - check[docker-checks] == success
       actions:
