@@ -6,9 +6,9 @@ Statically (or glibc only) linked [rtorrent](https://github.com/rakshasa/rtorren
 
 | Variant | Version | Glibc Target |
 |---|---|---|
-| `rtorrent-0.16` | 0.16.31 | 2.34 |
+| `rtorrent-0.16` | 0.16.32 | 2.34 |
 | `rtorrent-0.9.8` | 0.9.8 | 2.17 |
-| `rtorrent-master` | `28205997c576` (git) | 2.34 |
+| `rtorrent-master` | `e622107c094c` (git) | 2.34 |
 
 
 ### qBittorrent
@@ -19,8 +19,8 @@ Statically (or glibc only) linked [rtorrent](https://github.com/rakshasa/rtorren
 | `qbittorrent-5.1-lt2` | 5.1.4 | 2.34 |
 | `qbittorrent-5.2-lt1` | 5.2.4 | 2.34 |
 | `qbittorrent-5.2-lt2` | 5.2.4 | 2.34 |
-| `qbittorrent-5.3-lt1` | 5.3.1 | 2.34 |
-| `qbittorrent-5.3-lt2` | 5.3.1 | 2.34 |
+| `qbittorrent-5.3-lt1` | 5.3.2 | 2.34 |
+| `qbittorrent-5.3-lt2` | 5.3.2 | 2.34 |
 | `qbittorrent-master-lt-mater` | `a423f85fc6ea` (git) | 2.34 |
 
 
@@ -45,10 +45,10 @@ All images are based on `gcr.io/distroless/cc-debian13` (glibc 2.40) and include
 |---|---|
 | `0.amd.v1` | x86_64-v1 |
 | `0.16.amd.v1` | x86_64-v1 |
-| `0.16.31.amd.v1` | x86_64-v1 |
+| `0.16.32.amd.v1` | x86_64-v1 |
 | `0.amd.v3` | x86_64-v3 |
 | `0.16.amd.v3` | x86_64-v3 |
-| `0.16.31.amd.v3` | x86_64-v3 |
+| `0.16.32.amd.v3` | x86_64-v3 |
 
 
 #### rtorrent 0.9.8
