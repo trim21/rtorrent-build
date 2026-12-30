@@ -69,10 +69,10 @@
       ],
       "src": {
         "ref": "master",
-        "sha": "e622107c094cc00a77f3910a92b40fa72dfe5a5a",
+        "sha": "adcc91711545bcdabb8a38663fecfe4ded05426e",
         "url": "https://github.com/rakshasa/rtorrent.git"
       },
-      "version": "e622107c094c"
+      "version": "adcc91711545"
     },
     "rtorrent-libtorrent": {
       "is_sha": true,
@@ -83,10 +83,10 @@
       ],
       "src": {
         "ref": "master",
-        "sha": "d6a00567dbf2d4472d79810374c2ef5550c956ef",
+        "sha": "9993f7797feeed3a2b34953144b753acb476572d",
         "url": "https://github.com/rakshasa/libtorrent.git"
       },
-      "version": "d6a00567dbf2"
+      "version": "9993f7797fee"
     },
     "zlib": {
       "src": {
